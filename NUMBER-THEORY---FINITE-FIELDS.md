@@ -93,3 +93,180 @@ GF(<img src="https://user-images.githubusercontent.com/44011462/95175840-0826a90
 ## polynominal arithmetic with modular reduction implementation
 
 
+
+<h1>Extended Euclidean Algorithm for Binary Polynomials Implementation</h1>
+
+
+# background 
+Extended Euclidean Algorithm for Binary Polynomials은 우선 정수 범위에서 사용하는 Extended Euclid 알고리즘을 binary polinomial으로 확장한 것이다. 다항식에서의 각 항을 binary표기법의 각 bit로 두어 계산하는 방식이다. 아래는 강의를 듣고 적은 과제를 위한 배경지식을 요약한 자료이다.
+
+## polynominal arithmetic with modular reduction
+
+<img src="https://user-images.githubusercontent.com/44011462/95175579-a6663f00-07f6-11eb-8a57-c8061a169b60.png" width=400px>
+<img src="https://user-images.githubusercontent.com/44011462/95175579-a6663f00-07f6-11eb-8a57-c8061a169b60.png" width=400px>
+
+*polynomial arithmetic modulo (<img src="https://user-images.githubusercontent.com/44011462/95175699-d281c000-07f6-11eb-9410-37a91689b1cb.png" height=20px>) over GF(<img src="https://user-images.githubusercontent.com/44011462/95175840-0826a900-07f7-11eb-9c0b-0e0282163b04.png" height=20px>) addition & multiplication*
+
+정수에서 적용하던 유클리드 알고리즘을 다항식(polynomial)에 적용하는 방법이다. 따라서 finite field에 대해 적용하려면 modulo에 들어가는 다항식은 정수의 prime과 같이 irreducible이어야 한다. 즉 정수부분에서 인수분해가 불가능해야한다. 이때 다항식에 대한 modular reduction은 계수를 modulo 2를 적용하여 구할 수 있다. 또한 -1은 modulo2에 대해서 1과 동치이므로 -1은 +1로 표기한다. 예시를 들어보자면 <img src="https://user-images.githubusercontent.com/44011462/95177146-ce56a200-07f8-11eb-9582-bda8b1b5e36a.png" height=25px>, <img src="https://user-images.githubusercontent.com/44011462/95177127-c860c100-07f8-11eb-836b-ee3f256efcbf.png" height=25px>과 같은 결과를 얼을 수 있다. 
+
+<img src="https://user-images.githubusercontent.com/44011462/95175579-a6663f00-07f6-11eb-8a57-c8061a169b60.png" width=400px>
+
+<img src="https://user-images.githubusercontent.com/44011462/95177641-66ed2200-07f9-11eb-9557-c0960349aede.png" width=300px> 
+
+위 두 표는 같은 내용을 담고 있다. GF(<img src="https://user-images.githubusercontent.com/44011462/95175840-0826a900-07f7-11eb-9c0b-0e0282163b04.png" height=20px>)으로 표기한 표의 숫자가 만약 6이라면 0b110을 뜻하고 이는 <img src="https://user-images.githubusercontent.com/44011462/95177916-bdf2f700-07f9-11eb-9b77-04f1330fc3e0.png" height=20px>을 뜻하고 3이라면 0b011을 뜻하고 이는 <img src="https://user-images.githubusercontent.com/44011462/95178043-e5e25a80-07f9-11eb-9141-2681fd5a7919.png" height=20px>를 뜻한다. 
+ 
+GF(<img src="https://user-images.githubusercontent.com/44011462/95175840-0826a900-07f7-11eb-9c0b-0e0282163b04.png" height=20px>)에 대해서 additive와 muliplicative reserves를 모두 구하면 아래와 같다.
+
+<img src="https://user-images.githubusercontent.com/44011462/95178131-014d6580-07fa-11eb-8b5b-9315078467db.png" width=100px>
+
+## Efficient computation on finite field
+위에서 어렵고 복잡하게 설명되었던 모든 내용이 컴퓨터 위에서는 간단한 일련의 shift와 XOR연산으로 비교적 간단하게 구현가능하다. 
+
+<img src="https://user-images.githubusercontent.com/44011462/95179628-dd8b1f00-07fb-11eb-90d6-362728dc583a.png" height=20px>을 계산하는 방법을 보자
+
+<img src="https://user-images.githubusercontent.com/44011462/95179782-12977180-07fc-11eb-83ec-22493b5c140a.png" height=20px>라는 사실을 이용하면 다음과 같이 계산된다. 
+<img src="https://user-images.githubusercontent.com/44011462/95179848-27740500-07fc-11eb-9709-84a4dc8b9b39.png" width=300px>
+
+이를 컴퓨터의 가장 기본적인 연산인 shift와 XOR를 이용하면 아래와 같이 표현된다.
+
+    0b0101 X 0b0111 mod(0b1011)
+    1000 = 0011
+
+    101 X 001 = 101
+    101 X 010 = 010 XOR 011 = 001
+    101 X 100 = 010
+
+    101 X 111 
+    = 101 X (001 XOR 010 XOR 100)
+    = 101 XOR 001 XOR 010
+    = 110
+
+# Implementation
+
+위에서 정리한 배경지식을 코드로 표현하였다. 
+
+```python
+"""
+get_polynomial_str_from_binary
+2진수로 표현된 binary polynomial을 polynomial representation으로 바꿈
+For example, f(z) = z^5 + z^2 + 1 <=> f = 0b100101
+"""
+
+
+def get_polynomial_str_from_binary(f):
+    polys = []
+    for i, v in enumerate(reversed(bin(f)[2:])):
+        if v == '1':
+            polys.insert(0, (i, v))
+    return " + ".join(["z^{}".format(i) for i, v in polys])
+
+
+def is_carry(a):
+    return a & 0x100
+
+
+"""
+multiple_binary_polynomial
+
+the case of GF(2^8) and the number of bits of n is 9-bits. (e.g. AES)
+
+"""
+
+
+def multiple_binary_polynomial(a, b, n):
+    overflow = n & 0xff  # pre-computation for mod operation (simple)
+    sub_multiples = [0] * 8  # pre-computation table for `a`
+    sub_multiples[0] = a
+    for digit in range(1, 8):
+        sub_multiples[digit] = sub_multiples[digit - 1] << 1
+        if is_carry(sub_multiples[digit]):
+            sub_multiples[digit] &= 0xff
+            sub_multiples[digit] ^= overflow
+    result = 0
+    for digit in range(8):
+        mask = 1 << digit
+        if b & mask != 0:
+            result ^= sub_multiples[digit]
+    return result
+
+
+"""
+get_degree_polynomials
+이진 다항식의 계수(최고차항)을 구함
+"""
+m = 32  # 32bit
+
+
+def get_degree_polynomials(bp):
+    for i in reversed(range(m)):  # from m-1 down to 0
+        if (bp & (1 << i)) != 0:
+            return i
+    return 0
+
+
+"""
+my_shift
+j만큼 v에 곱하는 함수
+"""
+
+
+def my_shift(a, j, v):
+    for _ in range(j):
+        v = v << 1
+    v ^= a
+    return v & 0xff
+
+
+"""
+extended_euclid_binary
+
+return (d, g, h) such that a * g + b * h = d = gcd(a, b)
+
+loop invariant :
+a * g_1 + b * h_1 = u
+a * g_2 + b * h_2 = v
+"""
+
+
+def extended_euclid_binary(a, b):
+    u, v = a, b
+    g_1, h_1 = 1, 0
+    g_2, h_2 = 0, 1
+    while u != 0:
+        degree_difference = get_degree_polynomials(u) - get_degree_polynomials(v)
+        if degree_difference < 0:
+            u, v = v, u
+            g_1, g_2 = g_2, g_1
+            h_1, h_2 = h_2, h_1
+            degree_difference = -degree_difference
+        u = my_shift(u, degree_difference, v)
+        g_1 = my_shift(g_1, degree_difference, g_2)
+        h_1 = my_shift(h_1, degree_difference, h_2)
+    return v, g_2, h_2
+
+
+"""
+Inversion for binary polynomials using extended euclidean algorithm
+
+returns a^-1 mod n. (n should be irreducible.)
+"""
+
+
+def bin_inv(a, n):
+    d, g, h = extended_euclid_binary(a, n)
+    return g
+
+
+if __name__ == "__main__":
+    print("deg(10) = {}".format(get_degree_polynomials(10)))
+    # f(z) = z^8 + z^4 + z^3 + z + 1. f(z) is irreducible.
+    print(get_polynomial_str_from_binary(0b100011011))
+    # the example on 4th slide
+    print(get_polynomial_str_from_binary(multiple_binary_polynomial(0b01010111, 0b10000011, 0b100011011)))
+    # Inversion test
+    d, g, h = extended_euclid_binary(128, 0b100011011)
+    print(d, "|", get_polynomial_str_from_binary(g), "|", get_polynomial_str_from_binary(h))
+    print(get_polynomial_str_from_binary(bin_inv(128, 0b100011011)))
+    print(get_polynomial_str_from_binary(multiple_binary_polynomial(128, 131, 0b100011011)))
+
+```
