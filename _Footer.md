@@ -1,0 +1,1 @@
+[AI SUMMIT 2020, SEOUL](https://github.com/justinjeong5/tech_portfolio/wiki/AI-SUMMIT-2020,-SEOUL)
