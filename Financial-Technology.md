@@ -1,7 +1,7 @@
 
 
 ## Contributer
-박현아 - 시장동향, 기술활용 
+박현아 - 시장동향, 기술활용   
 정경하 - 기술개요, 오픈소스 동향
 
 ## Financial Technology
