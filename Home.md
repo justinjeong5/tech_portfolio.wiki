@@ -2,11 +2,11 @@ Welcome to the tech_portfolio wiki!
 
 ## CONTENT
 
-[]()
+[OWASP(The-Open-Web-Application-Security-Project)](https://github.com/justinjeong5/tech_portfolio/wiki/OWASP(The-Open-Web-Application-Security-Project))
 
-[XXS](https://github.com/justinjeong5/tech_portfolio/wiki/Cross-Site-Scripting)
+[XXS(Cross-Site Scripting)](https://github.com/justinjeong5/tech_portfolio/wiki/Cross-Site-Scripting)
 
-[]()
+[SQL Injection](https://github.com/justinjeong5/tech_portfolio/wiki/SQL-Injection)
 
 [Financial Technology](https://github.com/justinjeong5/tech_portfolio/wiki/Financial-Technology)
 
