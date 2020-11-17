@@ -19,3 +19,5 @@ Welcome to the tech_portfolio wiki!
 [SECURITY STEGANOGRAPHY](https://github.com/justinjeong5/tech_portfolio/wiki/SECURITY---STEGANOGRAPHY)  
 
 [RSA Implementation](https://github.com/justinjeong5/tech_portfolio/wiki/RSA-Implementation)
+
+[Post Quantum Cryptography(PQC)](https://github.com/justinjeong5/tech_portfolio/wiki/Post-Quantum-Cryptography(PQC))
